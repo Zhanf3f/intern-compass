@@ -53,6 +53,8 @@ AI 是跨方向标签。34 个相关样本中，27 个属于 AI 产品与应用�
 
 GitHub Pages 通过 HTTPS 发布仓库根目录的静态网页。二维码编码了公开首页地址，扫码后微信内置浏览器加载网页并在本地运行 JavaScript。无需登录或安装小程序。分享卡上的二维码也会打开一份空白测评。
 
+结果页、结果图鉴与分享卡末尾展示 B 站 UP 主[兴奋过头111](https://space.bilibili.com/1273199075)的头像和关注提示。网页中的「去关注」打开个人主页，是否关注由访问者决定。分享卡二维码仍指向测评。
+
 测评不向后台提交答案，不使用分析 SDK。刷新页面会清空当前进度。网页托管和外部招聘站点各自处理访问请求。微信内访问体验受网络和客户端限制影响。
 
 ## 运行与修改
@@ -73,7 +75,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | [data/companies.json](data/companies.json) | 企业查询与招聘入口 |
 | [data/experiences.json](data/experiences.json) | 经历选项和岗位关联 |
 | [data](data/) | 其余题库、专业分类与任务方向 |
-| [assets](assets/) | 插画和测评二维码 |
+| [assets](assets/) | 插画、测评二维码和 UP 主头像 |
 | [tests](tests/) | 浏览器回归测试 |
 
 修改岗位时保留唯一 ID，并同步检查经历关联和针对具体 ID 的条件。自建站点需替换 `assets/qr.png`、站点地址和文档链接，再构建并提交两个根目录 HTML 文件。当前部署来源为 main 分支根目录。[GitHub Pages 说明](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
@@ -87,6 +89,7 @@ npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node tests/outcomes.cjs
 node tests/catalogue.cjs
+node tests/creator.cjs
 ```
 
 测试用合成资料与答题路径检查每个岗位能否成为首选、无匹配时的提示，以及目录的筛选和移动端布局。它不代表真实用户分布，也不证明推荐准确率。
@@ -95,4 +98,4 @@ node tests/catalogue.cjs
 
 岗位库包含往期公开招聘样本。原出处及时间随每条岗位列出，链接可能失效。岗位标题部分简写，作品为自拟练习。专业分类按教育部本科专业目录（2026 年）与研究生教育学科专业目录（2022 年）整理。
 
-本项目原创代码与配套文档采用 [MIT 许可证](LICENSE)。第三方招聘原文、商标和外部资料的权利归各自权利人所有。企业名称用于说明样本来源，不表示合作或背书。
+本项目原创代码与配套文档采用 [MIT 许可证](LICENSE)。UP 主头像不在 MIT 授权范围内。第三方招聘原文、商标和外部资料的权利归各自权利人所有。企业名称用于说明样本来源，不表示合作或背书。

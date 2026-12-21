@@ -137,7 +137,7 @@ catch{popup('长按复制招聘网址','<p style="word-break:break-all;user-sele
 }
 async function save(){
 const a=pick()[0],r={nick:D[a.j.tags[0]][0],name:a.j.track,blurb:a.j.task,sample:a.j.proof};
-const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1260;
+const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1410;
 const ctx=canvas.getContext('2d');
 const draw=(s,x,y,size,bold=600,color='#132e32')=>{ctx.fillStyle=color;ctx.font=bold+' '+size+'px "PingFang SC","Microsoft YaHei",sans-serif';ctx.fillText(s,x,y)};
 const wrap=(s,y,w,size)=>{let t='';ctx.font='550 '+size+'px "PingFang SC","Microsoft YaHei",sans-serif';for(let x of s){if(ctx.measureText(t+x).width>w){draw(t,60,y,size,550);y+=size*1.47;t=''}t+=x}draw(t,60,y,size,550)};
@@ -150,6 +150,15 @@ draw('你适合哪个工位？',60,1075,46,800,'#d5fa58');draw('长按识别，�
 const img=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src});
 const qr=await img('data:image/png;base64,@@qr');ctx.drawImage(qr,626,1000,234,234);
 try{const svg=art.trim().replace('<svg ','<svg width="400" height="300" ');const buddy=await img('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));ctx.drawImage(buddy,626,88,243,182)}catch{}
+// The QR stays with the test invitation. The creator credit has a separate strip.
+ctx.fillStyle='#d5fa58';ctx.fillRect(0,1260,900,150);
+const creator=$('creator').content;
+const face=await img(creator.querySelector('img').src);
+ctx.save();ctx.beginPath();ctx.arc(105,1335,49,0,Math.PI*2);ctx.clip();
+ctx.drawImage(face,56,1286,98,98);ctx.restore();
+draw('关注 B 站 UP 主',181,1320,26,600);
+draw(creator.querySelector('strong').textContent,180,1371,39,850);
+draw('《采访100个大学生》',535,1347,30,700);
 const url=canvas.toDataURL('image/png');
 popup('我的工位分享卡','<p class="sm">在微信里长按图片保存或分享，二维码打开全新测评。</p><p class="sm">若不支持长按，可截图保存。</p><div class="more"><img alt="实习岗位画像分享卡" src="'+url+'"></div><a class="primary more" download="我的互联网工位.png" href="'+url+'">保存图片</a>')
 }
@@ -271,6 +280,7 @@ const rows=rank(),fits=rows.filter(x=>!x.no.length&&x.response!==3),best=pick(),
 const summary=[p.degree,subject(),p.cities.join(' / '),p.days?'每周'+p.days+'天':'',p.months?p.months+'个月':''].filter(Boolean).join(' · ');
 const wt=tests.filter((q,i)=>+q[5]===p.answers[Q.length+i]).length;
 fill('result','<div class="ticket"><div class="kicker">'+(fits.length?'优先了解的岗位':'未来可以探索')+'</div>'+art+'<h1>'+esc(j.track)+'</h1><div class="tagline">'+esc(j.company)+' · '+D[j.tags[0]][0]+'</div><p>'+j.task+'</p><div class="stamp">'+explain(a)+'</div></div><p class="tinyTitle">'+esc(summary)+'</p><p class="note">'+(fits.length?'所选范围内有 '+fits.length+' 条样本暂未发现已填条件冲突。未填写、未披露的资格仍要逐项确认。':'所选范围内没有可直接对照的样本，以下只作未来方向参考。先检查城市、时长与在校要求。')+' 历史样本不代表正在招聘。</p><div class="tools">'+act('save','生成分享卡','primary')+act('profile','修改条件','secondary')+'</div><div class="tiny center">分享卡隐藏个人背景、经历和答案</div>'+compareSamples(best,fits.length)+bridge(j)+pathList(rows)+act('experience',p.prior.length?'修改项目与实习经历':'补充项目与实习经历','link')+'<h2>从你的专业作业开始</h2><div class="prompt">'+(portfolio[discipline()]||'选一件课程作业，保留原稿、反馈和改动理由。')+'</div>'+act('matched','按匹配顺序查全部岗位','link')+(ais.length?'<h2>还能试试哪些 AI 方向？</h2>'+shortlist(ais,2).map(x=>row(x.j)).join(''):'')+(conflicts.length?'<h2>喜欢，但目前的条件有冲突</h2>'+conflicts.slice(0,2).map(x=>row(x.j)).join(''):'')+'<h2>你的任务偏好</h2>'+Object.entries(groupScore()).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>'<div class="meter"><span>'+D[k][0]+'</span><i style="--v:'+v*25+'%"></i><b>'+v+'/4</b></div>').join('')+'<p class="tiny">每类任务在偏好题中出现 4 次，条形表示你选择它的次数。</p><details><summary>工作小样解析 · 答对 '+wt+' / '+tests.length+'</summary>'+tests.map((q,i)=>'<h3>'+q[1]+'</h3><p class="sm">你选了'+(q[p.answers[Q.length+i]+2]&&p.answers[Q.length+i]<3?'“'+q[p.answers[Q.length+i]+2]+'”':'“暂时不会”')+'</p><p>参考答案为'+q[+q[5]+2]+'。'+q[6]+'</p>').join('')+'</details><details><summary>找到岗位以后怎么投？</summary><p>'+(p.school?(p.school.includes('双非')?'可以优先查面向各高校的公开项目、地方团队和企业招聘官网。':p.school.includes('海外')?'先确认学籍证明和毕业时间的换算口径。':'可同时看学校宣讲、跨校活动和企业公开岗位。'):'在学校就业网和公司官网交叉核实。')+'简历写清毕业年月、到岗日、周天数、持续时间和相关作品。不要购买内推。</p><p>面试把一个决策讲透，说明“我看到了什么、做了哪一段、怎么判断有效”。入职前确认签约主体、出勤、报酬与带教。第一周先问交付标准，遇到风险及时反馈，复盘时保护公司信息。</p></details><div class="stack">'+act('help','推荐逻辑与研究来源','link')+act('revise','回看答案','secondary')+act('reset','重新测试','primary')+'</div>')
+root.appendChild($('creator').content.cloneNode(true));
 }
 const aliases={'哔哩哔哩':'B站 bilibili','字节跳动':'抖音 飞书 今日头条 TikTok 豆包 火山方舟','腾讯':'微信 QQ 王者荣耀 WeChat','阿里巴巴':'阿里云 淘宝 天猫 饿了么 闲鱼','小红书':'rednote','百度':'文心','拼多多':'Temu','月之暗面':'Kimi','新浪微博':'微博','金山办公':'WPS','快手':'可灵','网易':'网易云音乐','蚂蚁集团':'支付宝'};
 function company(c){

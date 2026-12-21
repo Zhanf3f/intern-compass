@@ -49,9 +49,14 @@ def build():
     qr = base64.b64encode((ROOT / "assets/qr.png").read_bytes()).decode("ascii")
     mascot = read("assets/mascot.svg")
     js = read("src/app.js").replace("EXPERIENCE_CATALOG", pack(tasks))
-    quiz = render("page.html", style=read("src/app.css"), mascot=mascot,
+    avatar = base64.b64encode((ROOT / "assets/creator.jpg").read_bytes()).decode("ascii")
+    creator = render("creator.html", avatar=avatar)
+    creator_style = read("src/creator.css")
+    quiz = render("page.html", style=read("src/app.css") + creator_style,
+                  creator=creator, mascot=mascot,
                   data=pack(data), code=js, qr=qr)
     catalogue = render("results.html", mascot=mascot,
+                       creator=creator, creditStyle=creator_style,
                        data=pack(dict(d=dimensions, jobs=jobs)))
     for name, text in (("index.html", quiz), ("results.html", catalogue)):
         (ROOT / name).write_bytes(text.encode("utf-8"))
