@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d5fa58">
+<title>全部岗位结果｜实习对号入座</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f9f2;color:#132e32;font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:900px;margin:auto;padding:20px 16px 64px}
+nav,.bar,summary,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+a{color:#194aa9;font-weight:650;text-underline-offset:4px}
+nav{font-weight:850;margin-bottom:18px}nav a{color:inherit}
+header{background:#d5fa58;border:2px solid;border-radius:24px;padding:24px;box-shadow:0 4px 0}
+header svg{width:25%;max-width:175px;flex-shrink:0}
+h1{font-size:clamp(27px,5vw,44px);line-height:1.2;margin:7px 0}
+h2{font-size:21px;line-height:1.3;margin:26px 0 10px}
+h2 small{font-size:14px;margin-left:10px;color:#4d6564}
+p{margin:9px 0 0}small{font-size:14px}
+label{display:block;font-weight:700;font-size:14px}
+input,select,button{font:inherit;color:inherit;background:white;border:1px solid #a5b8b2;border-radius:12px;padding:11px;min-width:0}
+input,select{width:100%;font-size:16px;margin-top:4px}
+.filters{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:10px;margin:25px 0 14px}
+.tools{color:#42625e;font-size:14px}button{cursor:pointer;font-weight:700}
+details{background:#fff;border:1px solid #d2dcd7;border-radius:15px;margin:9px 0}
+summary{cursor:pointer;list-style:none;padding:14px 16px;font-size:17px;font-weight:800;overflow-wrap:anywhere}
+summary::-webkit-details-marker{display:none}
+summary small{font-weight:500;color:#456462;display:block;margin-top:4px}
+summary:after{content:'＋';color:#194aa9;font-size:21px}
+[open] summary:after{content:'−'}
+em{font:650 13px system-ui;display:inline-block;background:#e1edff;color:#194aa9;border-radius:6px;padding:3px 6px;margin-left:7px;vertical-align:2px}
+.body{padding:0 16px 17px;border-top:1px dashed #c5d4cd}
+.body b{color:#18534e;display:inline-block;margin-right:9px}
+.body a{display:inline-block;margin-top:12px}
+aside{margin:22px 0 4px;background:#e4ecff;padding:18px;border-radius:15px;font-size:15px}
+footer{border-top:1px solid #b3c9bd;padding-top:18px;margin-top:28px;font-size:14px}
+@media(max-width:640px){.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}header{padding:16px}main{padding:17px 13px 45px}.bar{gap:2px}header small{font-size:12px}#stats{font-size:13px;display:block;text-wrap:balance}header p{font-size:15px}summary{padding:13px}.body{font-size:15px}}
+</style>
+<main>
+<nav><span>实习对号入座</span><a href="index.html">去做测评 ↗</a></nav>
+<header>
+  <div class="bar"><div><small>INTERN MATCH　/　结果图鉴</small><h1>会测出哪些岗位？</h1><strong id="stats"></strong></div>@@mascot</div>
+  <p>每次推荐一个首选和最多两个备选岗位。点开任意岗位，看日常任务、原招聘条件和第一件能做的作品。</p>
+</header>
+<aside><b>结果页有两种提示</b><p>「优先了解的岗位」表示已填条件暂未发现冲突，仍需核对要求。「未来可以探索」表示筛选后没有合适样本，建议先试做作品。</p></aside>
+<div class="filters">
+  <label>搜岗位、公司或技能<input type="search" placeholder="试试 财务、字节、SQL" id="search"></label>
+  <label>任务方向<select id="field"><option value="">全部方向</option></select></label>
+  <label>AI 相关程度<select id="ai"><option value="">全部岗位</option><option value="any">全部 AI 相关</option><option value="核心">AI 产品与应用</option><option value="生态">AI 内容生态</option><option value="辅助">业务用 AI</option><option value="常规">常规业务</option></select></label>
+</div>
+<div class="tools"><span id="count" aria-live="polite"></span><button id="reset">重置筛选</button></div>
+<div id="list"></div>
+<footer>各组按岗位的首要任务归类。公司与职位来自历史招聘样本，实际招聘条件可能已变。作品为自拟练习。<p><a href="https://github.com/Zhanf3f/intern-compass">查看源码与匹配规则</a>　<a href="#top">回到顶部 ↑</a></p></footer>
+</main>
+<script>
+const {d,jobs}=@@data;
+const $=id=>document.getElementById(id);
+const types={核心:'AI 产品与应用',辅助:'业务用 AI',生态:'AI 内容生态',常规:'常规业务'};
+const entries=Object.entries(d).sort(([a],[b])=>size(b)-size(a));
+function size(k){return jobs.filter(j=>j.tags[0]===k).length}
+const norm=s=>s.toLowerCase().replace(/\s/g,'');
+function add(parent,tag,text,cls){
+  const node=document.createElement(tag);
+  if(text) node.textContent=text;
+  if(cls) node.className=cls;
+  parent.append(node);
+  return node;
+}
+for(const [key,[title]] of entries) $('field').add(new Option(title,key));
+$('stats').textContent=entries.length+' 个方向 · '+jobs.length+' 个岗位 · '+jobs.filter(j=>j.ai!=='常规').length+' 个 AI 相关';
+function show(){
+  const term=norm($('search').value), type=$('ai').value, field=$('field').value;
+  const matches=jobs.filter(j=>(!field||field===j.tags[0])&&(!type||type===j.ai||(type==='any'&&j.ai!=='常规'))&&
+      norm([j.track,j.title,j.company,j.city,...j.skill,j.task,d[j.tags[0]][0],j.company==='哔哩哔哩'?'B站 bilibili':''].join(' ')).includes(term));
+  $('count').textContent=matches.length?'找到 '+matches.length+' 个岗位':'无匹配岗位，试试其他关键词';
+  $('list').replaceChildren();
+  for(const [key,[title]] of entries){
+    const group=matches.filter(j=>j.tags[0]===key);
+    if(!group.length) continue;
+    add(add($('list'),'h2',title),'small',group.length+' 个');
+    for(const j of group){
+      const box=add($('list'),'details');
+      const head=add(add(box,'summary'),'span',j.track);
+      if(j.ai!=='常规') add(head,'em',types[j.ai]);
+      add(head,'small',j.company+' · '+j.city+' · '+j.period);
+      const body=add(box,'div','','body');
+      for(const [name,value] of [['原职位',j.title],['做什么',j.task],['原条件',j.conditions],['练技能',j.skill.join('、')],['试做作品',j.proof]]){
+        const p=add(body,'p');
+        add(p,'b',name);p.append(value);
+      }
+      const link=add(body,'a','查看招聘出处 ↗');
+      link.href=j.url;link.target='_blank';link.rel='noopener noreferrer';
+    }
+  }
+}
+$('search').oninput=$('ai').onchange=$('field').onchange=show;
+$('reset').onclick=()=>{$('search').value=$('field').value=$('ai').value='';show()};
+show();
+</script>
+</html>
